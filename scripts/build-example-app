@@ -6,13 +6,21 @@ set -e
 echo Building…
 npm run build
 
+# Use the versions from the supported example tested by this repository.
+read -r -a example_dependencies <<< "$(node -p '
+  const { devDependencies } = require("./package.json");
+  ["next", "typescript", "react", "react-dom", "@types/react"]
+    .map(name => name + "@" + devDependencies[name])
+    .join(" ")
+')"
+
 echo Cleaning example app…
 cd ./examples/example-app
 rm -rf node_modules package.json package-lock.json
 
 echo Installing deps…
 npm init -y
-npm i next@latest typescript@latest react@latest react-dom@latest @types/react@latest ../../
+npm install --no-audit --no-fund "${example_dependencies[@]}" ../../
 
 echo Building example app…
 npx next build

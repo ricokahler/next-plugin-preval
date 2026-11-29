@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 const http = require('http');
 const next = require('next');
-const fetch = require('node-fetch');
 const path = require('path');
 
 const [exampleAppPath, requestPath] = process.argv.slice(2);
