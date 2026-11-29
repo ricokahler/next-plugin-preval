@@ -1,28 +1,40 @@
 name: Release
+
 on:
-  push:
-    branches:
-      - alpha
-      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
 jobs:
   release:
     name: Release
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/alpha'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 0
+
       - name: Setup Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
-          node-version: 18
+          node-version: 26
+          cache: npm
+
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
+
       - name: Run tests
-        run: npm t -- --coverage
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v2
+        run: npm test -- --runInBand
+
+      - name: Build
+        run: npm run build
+
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
